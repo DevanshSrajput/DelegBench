@@ -1,6 +1,6 @@
 # STATUS
 
-Current wave: W5 (complete) → next W6 {N15, N16, N17, N18}
+Current wave: W6 DONE; next wave W7 pending — {N19, N20}
 
 | Wave | Node | Agent | Status | Notes |
 |---|---|---|---|---|
@@ -19,10 +19,10 @@ Current wave: W5 (complete) → next W6 {N15, N16, N17, N18}
 | W4 | N11 | protocol-engineer | DONE | CapWeave wrap + A1/AIP reimpl; 33 competitor tests, conformance green |
 | W4 | N12 | adversary-engineer | DONE | UCB adaptive adversary; 46 tests; held-out 80/20 split; beaten AlwaysAllow at Q=10 |
 | W5 | N13 | backend-engineer | DONE | Harness/metrics/API/CLI; 56 new tests; quick bundle validates (1071 decisions, 7 systems, 7 adaptive curves) |
-| W6 | N15 | ui-engineer | PENDING | Live simulation UI |
-| W6 | N16 | ui-engineer | PENDING | Results UI |
-| W6 | N17 | ui-engineer | PENDING | PQC lab UI |
-| W6 | N18 | ui-engineer | PENDING | Attack lab and inspector UI |
+| W6 | N15 | ui-engineer | DONE | Live graph, playback, lens/compare, event log, run drawer, details sheet; live Playwright e2e green |
+| W6 | N16 | ui-engineer | DONE | Real quick bundle, provenance footers, CSV/JSON exports, no-hardcoded-data lint and Playwright e2e green |
+| W6 | N17 | ui-engineer | DONE | 4 Playwright e2e tests green: ML-DSA-44 keygen/sign/browser verify/tamper, hybrid, KEM, benchmark provenance |
+| W6 | N18 | ui-engineer | DONE | 2 Playwright e2e tests green: adaptive budget curve/feed and token inspector failing-link decode |
 | W7 | N19 | qa-engineer | PENDING | E2E and visual QA |
 | W7 | N20 | architect | PENDING | Docs and paper exports |
 | W8 | N21 | auditor | PENDING | Integrity audit |
@@ -48,3 +48,8 @@ None.
 - N11: `pytest tests/competitors tests/conformance -q` 80 passed, 1 skipped (adapter does not claim revocation); CapWeave wraps `capweave==0.1.1` (`reimplementation=false`), A1 (`2.8.0-reimpl`) and AIP (`0.6.0-reimpl`) are documented reimplementations with READMEs; import-lint confirms no oracle/attacks/cross-adapter imports.
 - N12: `pytest tests/adversary -q` 46 passed; adversary import-lint proves no VDAP source/import; AlwaysAllow 100% success at Q=10 (10/10), AlwaysDeny 0/10, VDAP `ed25519` seed 7 Q=10 0 successes and reproducible across runs; held-out 20/100 seeds generated to gitignored `src/delegbench/attacks/heldout/`; `make lint`/`make test` green (130 targeted tests incl. import-lint; 709 pytest passed + 1 skipped + 37 vitest full).
 - N13: `pytest -o addopts="" tests/api tests/harness -q` 56 passed; full `pytest` 765 passed, 1 skipped; `delegbench run --preset quick` wrote a valid bundle (7 systems, 1071 decisions, 2261 events, 7 adaptive curves) with manifest digests matching all files; `app.openapi() == contracts/openapi.json`; SSE events ordered by `seq`; `make lint`, `make test`, `make gen-types` (clean diff) green.
+- N15: `pnpm -C ui test` 21 files / 206 tests passed; live e2e (`live-simulation.e2e.ts`) passed against FastAPI + Vite: quick run created via UI, nodes revealed, allowed/denied edge stroke colors matched `--allow`/`--deny`, denial reason tooltip present, pause/step/scrub/restart worked; `make lint`, `make test`, `make gen-types` (clean diff) green. API CORS dev-origin middleware and manifest-before-terminal harness fix included. Later W6 full e2e hardening waits for run status `completed` and a stable node count to avoid mid-stream races.
+- N16: `results-explorer.e2e.ts` passed against a real quick bundle via live API + Vite: selected the multi-system adaptive run, confirmed all result tabs render with provenance footers on every chart frame, asserted SIMULATED/simulation-only provenance, verified CSV and JSON downloads with matching filenames, headers, row counts, seed_scope and system list. Added `no-hardcoded-chart-data.test.ts` (4 tests) scanning Recharts/ChartContainer files under `ui/src` for inline chart literals and literal point objects; 22 vitest files / 210 tests passed.
+- N17: `pqc-lab.e2e.ts` passed 4/4 against live API + Vite: ML-DSA-44 keygen via API, sign, in-browser verify, one-byte tamper rejection; hybrid downgrade rejection without false full-verification claims; KEM seal byte breakdown; host benchmark charts with provenance footers.
+- N18: `attack-lab.e2e.ts` passed 2/2 against live API + Vite: launched a selected-class adaptive quick run from the Attack Lab, observed completion and the published adaptive curve point (budget 100) plus attempt feed without reload; decoded a raw JSON VDAP token in the Inspector, saw `attenuation` / `scope_not_narrower`, and confirmed link 0 is not failing while link 1 is highlighted with a failing badge.
+- W6 full e2e: 4 e2e files / 8 Playwright tests passed in parallel (live simulation, results explorer, PQC lab, attack lab + inspector). Temporary config removed; N19 still owns `ui/e2e/` and the committed Playwright config. Final `make lint`, `make test` (765 pytest passed, 1 skipped; 22 vitest files / 210 tests), and `make gen-types` (clean diff) green.
